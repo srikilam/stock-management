@@ -1,0 +1,51 @@
+{
+  "kind": "collectionType",
+  "collectionName": "sales_entry_items",
+  "info": {
+    "singularName": "sales-entry-item",
+    "pluralName": "sales-entry-items",
+    "displayName": "Sales Entry Item"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "loaded_qty": {
+      "type": "integer",
+      "required": true,
+      "min": 0
+    },
+    "sold_qty": {
+      "type": "integer",
+      "required": true,
+      "min": 0
+    },
+    "return_qty": {
+      "type": "integer",
+      "required": true,
+      "min": 0
+    },
+    "waste_qty": {
+      "type": "integer",
+      "default": 0,
+      "min": 0
+    },
+    "remain_qty": {
+      "type": "integer",
+      "required": true,
+      "min": 0
+    },
+    "sales_entry": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::sales-entry.sales-entry",
+      "inversedBy": "items"
+    },
+    "product": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::product.product"
+    }
+  }
+}

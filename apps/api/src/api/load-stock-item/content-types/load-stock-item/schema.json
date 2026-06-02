@@ -1,0 +1,31 @@
+{
+  "kind": "collectionType",
+  "collectionName": "load_stock_items",
+  "info": {
+    "singularName": "load-stock-item",
+    "pluralName": "load-stock-items",
+    "displayName": "Load Stock Item"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "qty": {
+      "type": "integer",
+      "required": true,
+      "min": 0
+    },
+    "load_stock": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::load-stock.load-stock",
+      "inversedBy": "items"
+    },
+    "product": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::product.product"
+    }
+  }
+}

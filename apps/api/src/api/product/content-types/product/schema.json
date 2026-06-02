@@ -1,0 +1,64 @@
+{
+  "kind": "collectionType",
+  "collectionName": "products",
+  "info": {
+    "singularName": "product",
+    "pluralName": "products",
+    "displayName": "Product"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "code": {
+      "type": "uid",
+      "targetField": "name",
+      "required": true,
+      "unique": true
+    },
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "unit": {
+      "type": "string",
+      "required": true
+    },
+    "package_size": {
+      "type": "string"
+    },
+    "primary_unit": {
+      "type": "string"
+    },
+    "base_unit": {
+      "type": "string"
+    },
+    "conversion_qty": {
+      "type": "integer",
+      "default": 1,
+      "min": 1
+    },
+    "load_unit": {
+      "type": "string"
+    },
+    "sale_unit": {
+      "type": "string"
+    },
+    "return_unit": {
+      "type": "string"
+    },
+    "damage_unit": {
+      "type": "string"
+    },
+    "price": {
+      "type": "decimal",
+      "required": true,
+      "min": 0
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "kind": "collectionType",
+  "collectionName": "employees",
+  "info": {
+    "singularName": "employee",
+    "pluralName": "employees",
+    "displayName": "Employee"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "code": {
+      "type": "uid",
+      "targetField": "name",
+      "required": true,
+      "unique": true
+    },
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "position": {
+      "type": "string"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "default_van": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::van.van",
+      "inversedBy": "assigned_employees"
+    },
+    "load_stocks": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::load-stock.load-stock",
+      "mappedBy": "employee"
+    },
+    "sales_entries": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::sales-entry.sales-entry",
+      "mappedBy": "employee"
+    }
+  }
+}

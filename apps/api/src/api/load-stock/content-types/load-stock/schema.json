@@ -1,0 +1,48 @@
+{
+  "kind": "collectionType",
+  "collectionName": "load_stocks",
+  "info": {
+    "singularName": "load-stock",
+    "pluralName": "load-stocks",
+    "displayName": "Load Stock"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "document_no": {
+      "type": "uid",
+      "required": true,
+      "unique": true
+    },
+    "load_date": {
+      "type": "date",
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["DRAFT", "POSTED", "CANCELLED"],
+      "default": "POSTED",
+      "required": true
+    },
+    "van": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::van.van",
+      "inversedBy": "load_stocks"
+    },
+    "employee": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::employee.employee",
+      "inversedBy": "load_stocks"
+    },
+    "items": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::load-stock-item.load-stock-item",
+      "mappedBy": "load_stock"
+    }
+  }
+}

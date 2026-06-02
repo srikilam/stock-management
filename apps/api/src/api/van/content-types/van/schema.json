@@ -1,0 +1,47 @@
+{
+  "kind": "collectionType",
+  "collectionName": "vans",
+  "info": {
+    "singularName": "van",
+    "pluralName": "vans",
+    "displayName": "Van"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "code": {
+      "type": "uid",
+      "targetField": "plate_no",
+      "required": true,
+      "unique": true
+    },
+    "plate_no": {
+      "type": "string",
+      "required": true
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "assigned_employees": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::employee.employee",
+      "mappedBy": "default_van"
+    },
+    "load_stocks": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::load-stock.load-stock",
+      "mappedBy": "van"
+    },
+    "sales_entries": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::sales-entry.sales-entry",
+      "mappedBy": "van"
+    }
+  }
+}

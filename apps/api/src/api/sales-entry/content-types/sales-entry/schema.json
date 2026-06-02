@@ -1,0 +1,48 @@
+{
+  "kind": "collectionType",
+  "collectionName": "sales_entries",
+  "info": {
+    "singularName": "sales-entry",
+    "pluralName": "sales-entries",
+    "displayName": "Sales Entry"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "document_no": {
+      "type": "uid",
+      "required": true,
+      "unique": true
+    },
+    "sales_date": {
+      "type": "date",
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["DRAFT", "POSTED", "CANCELLED"],
+      "default": "POSTED",
+      "required": true
+    },
+    "van": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::van.van",
+      "inversedBy": "sales_entries"
+    },
+    "employee": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::employee.employee",
+      "inversedBy": "sales_entries"
+    },
+    "items": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::sales-entry-item.sales-entry-item",
+      "mappedBy": "sales_entry"
+    }
+  }
+}
