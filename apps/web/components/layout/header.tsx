@@ -1,20 +1,28 @@
 "use client";
 
 import { useRef } from "react";
-import { Menu } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
+import type { AuthUser } from "@stock-management/api-client";
 import { cn } from "@/lib/utils";
+import { clearAuthSession } from "@/lib/auth-session";
 import { navItems } from "./sidebar";
 import type { SectionId } from "@/types";
 
 interface HeaderProps {
   activeSection: SectionId;
+  user: AuthUser;
 }
 
-export function Header({ activeSection }: HeaderProps) {
+export function Header({ activeSection, user }: HeaderProps) {
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
 
   const closeMenu = () => {
     mobileMenuRef.current?.removeAttribute("open");
+  };
+
+  const logout = () => {
+    clearAuthSession();
+    window.location.replace("/login");
   };
 
   return (
@@ -60,9 +68,19 @@ export function Header({ activeSection }: HeaderProps) {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <div className="grid h-9 w-9 place-items-center rounded-full bg-neutral-200 text-xs font-semibold text-neutral-700">
-            VS
+          <div className="hidden text-right sm:block">
+            <div className="text-sm font-medium text-neutral-800">{user.username}</div>
+            <div className="text-xs text-neutral-500">{user.email}</div>
           </div>
+          <button
+            aria-label="ออกจากระบบ"
+            className="grid h-9 w-9 place-items-center rounded-md border border-neutral-200 bg-white text-neutral-600 shadow-sm hover:bg-neutral-50 hover:text-neutral-950"
+            onClick={logout}
+            title="ออกจากระบบ"
+            type="button"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </div>
       <div className="hidden border-t border-neutral-100 px-4 py-2 md:block lg:hidden">

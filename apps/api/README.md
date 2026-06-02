@@ -1,5 +1,21 @@
 # 🚀 Getting started with Strapi
 
+## Application user login
+
+Business API endpoints require a Strapi Users & Permissions account. Public
+registration is disabled automatically when the API starts.
+
+Create the first application user from a trusted shell:
+
+```bash
+pnpm --filter api create:app-user -- \
+  --username=<username> \
+  --email=<email> \
+  --password=<password>
+```
+
+Do not commit real credentials to this repository.
+
 Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
 
 ### `develop`

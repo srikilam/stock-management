@@ -29,6 +29,21 @@ type ApiClientOptions = {
   token?: string;
 };
 
+export type AuthUser = {
+  id: number;
+  documentId?: string;
+  username: string;
+  email: string;
+};
+
+export type AuthSession = {
+  jwt: string;
+  user: AuthUser;
+};
+
+export const AUTH_TOKEN_STORAGE_KEY = "van-stock-auth-token";
+export const AUTH_USER_STORAGE_KEY = "van-stock-auth-user";
+
 export type CreateProductInput = Pick<Product, "code" | "name" | "unit"> & {
   package_size?: string;
   primary_unit?: string;
@@ -163,16 +178,29 @@ export function normalizeStrapiResponse<T>(payload: unknown): T {
 export function createStrapiClient(options: ApiClientOptions = {}) {
   const baseUrl = getBaseUrl(options.baseUrl);
 
+  function getToken() {
+    if (options.token) {
+      return options.token;
+    }
+
+    if (typeof window === "undefined") {
+      return undefined;
+    }
+
+    return window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY) ?? undefined;
+  }
+
   async function request<T>(
     path: string,
     init: RequestInit = {},
     params?: QueryParams,
   ): Promise<T> {
+    const token = getToken();
     const response = await fetch(`${baseUrl}${path}${buildQueryString(params)}`, {
       ...init,
       headers: {
         "Content-Type": "application/json",
-        ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...init.headers,
       },
     });
@@ -213,9 +241,18 @@ export function createStrapiClient(options: ApiClientOptions = {}) {
     return request<T>(path, { method: "DELETE", ...init });
   }
 
+  function login(identifier: string, password: string) {
+    return request<AuthSession>("/api/auth/local", {
+      method: "POST",
+      body: JSON.stringify({ identifier, password }),
+    });
+  }
+
   return {
     delete: del,
     get,
+    getCurrentUser: () => get<AuthUser>("/api/users/me"),
+    login,
     post,
     put,
     getProducts: (params?: QueryParams) => get<Product[]>("/api/products", params),

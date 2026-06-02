@@ -1,6 +1,6 @@
 import type { Core } from '@strapi/strapi';
 
-const publicPermissions: Record<string, string[]> = {
+const applicationPermissions: Record<string, string[]> = {
   employee: ['find', 'findOne', 'create', 'update'],
   'load-stock': ['find', 'findOne', 'create', 'update'],
   'load-stock-item': ['find', 'findOne', 'create', 'update', 'delete'],
@@ -11,41 +11,72 @@ const publicPermissions: Record<string, string[]> = {
   van: ['find', 'findOne', 'create', 'update'],
 };
 
-async function ensurePublicPermissions(strapi: Core.Strapi) {
-  if (strapi.config.environment !== 'development') {
-    return;
-  }
-
+async function ensureApplicationPermissions(strapi: Core.Strapi) {
   const publicRole = await strapi.query('plugin::users-permissions.role').findOne({
     where: { type: 'public' },
   });
+  const authenticatedRole = await strapi.query('plugin::users-permissions.role').findOne({
+    where: { type: 'authenticated' },
+  });
 
-  if (!publicRole) {
-    strapi.log.warn('Public role was not found; skipping local public permissions setup.');
+  if (!publicRole || !authenticatedRole) {
+    strapi.log.warn('Users & Permissions roles were not found; skipping permissions setup.');
     return;
   }
 
   const permissionQuery = strapi.query('plugin::users-permissions.permission');
 
-  for (const [controller, actions] of Object.entries(publicPermissions)) {
+  for (const [controller, actions] of Object.entries(applicationPermissions)) {
     for (const actionName of actions) {
       const action = `api::${controller}.${controller}.${actionName}`;
-      const existing = await permissionQuery.findOne({
+      const publicPermission = await permissionQuery.findOne({
         where: {
           action,
           role: publicRole.id,
         },
       });
 
-      if (!existing) {
+      if (publicPermission) {
+        await permissionQuery.delete({
+          where: {
+            id: publicPermission.id,
+          },
+        });
+      }
+
+      const authenticatedPermission = await permissionQuery.findOne({
+        where: {
+          action,
+          role: authenticatedRole.id,
+        },
+      });
+
+      if (!authenticatedPermission) {
         await permissionQuery.create({
           data: {
             action,
-            role: publicRole.id,
+            role: authenticatedRole.id,
           },
         });
       }
     }
+  }
+}
+
+async function disablePublicRegistration(strapi: Core.Strapi) {
+  const pluginStore = strapi.store({ type: 'plugin', name: 'users-permissions' });
+  const advancedSettings = (await pluginStore.get({ key: 'advanced' })) as
+    | Record<string, unknown>
+    | undefined;
+
+  if (advancedSettings?.allow_register) {
+    await pluginStore.set({
+      key: 'advanced',
+      value: {
+        ...advancedSettings,
+        allow_register: false,
+      },
+    });
   }
 }
 
@@ -66,6 +97,7 @@ export default {
    * run jobs, or perform some special logic.
    */
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
-    await ensurePublicPermissions(strapi);
+    await disablePublicRegistration(strapi);
+    await ensureApplicationPermissions(strapi);
   },
 };
