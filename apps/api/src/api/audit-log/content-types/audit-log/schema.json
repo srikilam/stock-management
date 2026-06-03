@@ -1,0 +1,53 @@
+{
+  "kind": "collectionType",
+  "collectionName": "audit_logs",
+  "info": {
+    "singularName": "audit-log",
+    "pluralName": "audit-logs",
+    "displayName": "Audit Log"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "action": {
+      "type": "enumeration",
+      "enum": ["CREATE", "UPDATE", "CANCEL"],
+      "required": true
+    },
+    "entity_type": {
+      "type": "enumeration",
+      "enum": ["LOAD_STOCK", "SALES_ENTRY"],
+      "required": true
+    },
+    "entity_document_id": {
+      "type": "string",
+      "required": true
+    },
+    "document_no": {
+      "type": "string",
+      "required": true
+    },
+    "actor": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "actor_name": {
+      "type": "string"
+    },
+    "actor_email": {
+      "type": "email"
+    },
+    "actor_role": {
+      "type": "string"
+    },
+    "before_snapshot": {
+      "type": "json"
+    },
+    "after_snapshot": {
+      "type": "json"
+    }
+  }
+}

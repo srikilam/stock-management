@@ -16,6 +16,8 @@ const applicationPermissions: Record<string, string[]> = {
 const rolePermissionMap: Record<(typeof APP_ROLES)[number], string[]> = {
   admin: [
     'plugin::users-permissions.user.me',
+    'api::audit-log.audit-log.find',
+    'api::audit-log.audit-log.findOne',
     ...Object.entries(applicationPermissions).flatMap(([controller, actions]) =>
       actions.map((actionName) => `api::${controller}.${controller}.${actionName}`),
     ),
