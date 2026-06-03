@@ -5,7 +5,7 @@ import { LogOut, Menu } from "lucide-react";
 import type { AuthUser } from "@stock-management/api-client";
 import { cn } from "@/lib/utils";
 import { clearAuthSession } from "@/lib/auth-session";
-import { roleLabels } from "@/lib/role-permissions";
+import { canAccessSection, roleLabels } from "@/lib/role-permissions";
 import { navItems } from "./sidebar";
 import type { SectionId } from "@/types";
 import type { AppRole } from "@stock-management/types";
@@ -18,6 +18,9 @@ interface HeaderProps {
 
 export function Header({ activeSection, user, role }: HeaderProps) {
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
+  const visibleItems = role
+    ? navItems.filter((item) => canAccessSection(role, item.id))
+    : navItems;
 
   const closeMenu = () => {
     mobileMenuRef.current?.removeAttribute("open");
@@ -41,7 +44,7 @@ export function Header({ activeSection, user, role }: HeaderProps) {
             </summary>
             <div className="fixed left-0 right-0 top-14 z-50 border-t border-neutral-200 bg-white p-3 shadow-lg">
               <nav className="grid gap-1">
-                {navItems.map((item) => {
+                {visibleItems.map((item) => {
                   const Icon = item.icon;
 
                   return (
@@ -93,7 +96,7 @@ export function Header({ activeSection, user, role }: HeaderProps) {
       </div>
       <div className="hidden border-t border-neutral-100 px-4 py-2 md:block lg:hidden">
         <div className="flex gap-1 overflow-x-auto">
-          {navItems.map((item) => (
+          {visibleItems.map((item) => (
             <a
               className={cn(
                 "flex h-8 shrink-0 items-center rounded-md px-3 text-xs font-medium text-neutral-600 hover:bg-neutral-100",
