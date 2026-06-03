@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { strapiClient, type AuthUser } from "@stock-management/api-client";
-import { clearAuthSession, hasAuthToken } from "@/lib/auth-session";
+import { clearAuthSession, hasAuthToken, saveAuthUser } from "@/lib/auth-session";
 
 interface AuthGuardProps {
   children: (user: AuthUser) => React.ReactNode;
@@ -19,7 +19,10 @@ export function AuthGuard({ children }: AuthGuardProps) {
 
     strapiClient
       .getCurrentUser()
-      .then(setUser)
+      .then((currentUser) => {
+        saveAuthUser(currentUser);
+        setUser(currentUser);
+      })
       .catch(() => {
         clearAuthSession();
         window.location.replace("/login");

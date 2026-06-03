@@ -5,15 +5,18 @@ import { LogOut, Menu } from "lucide-react";
 import type { AuthUser } from "@stock-management/api-client";
 import { cn } from "@/lib/utils";
 import { clearAuthSession } from "@/lib/auth-session";
+import { roleLabels } from "@/lib/role-permissions";
 import { navItems } from "./sidebar";
 import type { SectionId } from "@/types";
+import type { AppRole } from "@stock-management/types";
 
 interface HeaderProps {
   activeSection: SectionId;
   user: AuthUser;
+  role?: AppRole;
 }
 
-export function Header({ activeSection, user }: HeaderProps) {
+export function Header({ activeSection, user, role }: HeaderProps) {
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
 
   const closeMenu = () => {
@@ -72,6 +75,11 @@ export function Header({ activeSection, user }: HeaderProps) {
             <div className="text-sm font-medium text-neutral-800">{user.username}</div>
             <div className="text-xs text-neutral-500">{user.email}</div>
           </div>
+          {role ? (
+            <div className="hidden rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs font-medium text-neutral-700 sm:block">
+              {roleLabels[role]}
+            </div>
+          ) : null}
           <button
             aria-label="ออกจากระบบ"
             className="grid h-9 w-9 place-items-center rounded-md border border-neutral-200 bg-white text-neutral-600 shadow-sm hover:bg-neutral-50 hover:text-neutral-950"

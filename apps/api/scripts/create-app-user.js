@@ -7,14 +7,21 @@ function readArgument(name) {
   return argument?.slice(prefix.length).trim();
 }
 
+const ROLE_TYPE_MAP = {
+  admin: 'admin',
+  sales: 'sales',
+  driver: 'driver',
+};
+
 async function createAppUser() {
   const username = readArgument('username');
   const email = readArgument('email');
   const password = readArgument('password');
+  const role = readArgument('role') || (username?.toLowerCase() === 'admin' ? 'admin' : 'sales');
 
   if (!username || !email || !password) {
     throw new Error(
-      'Usage: pnpm --filter api create:app-user -- --username=<name> --email=<email> --password=<password>',
+      'Usage: pnpm --filter api create:app-user -- --username=<name> --email=<email> --password=<password> [--role=admin|sales|driver]',
     );
   }
 
@@ -29,26 +36,42 @@ async function createAppUser() {
     },
   });
 
-  if (existingUser) {
-    throw new Error('A user with this username or email already exists.');
+  const roleType = ROLE_TYPE_MAP[role];
+
+  if (!roleType) {
+    throw new Error('Role must be one of: admin, sales, driver.');
   }
 
-  const authenticatedRole = await strapi
+  const targetRole = await strapi
     .query('plugin::users-permissions.role')
-    .findOne({ where: { type: 'authenticated' } });
+    .findOne({ where: { type: roleType } });
 
-  if (!authenticatedRole) {
-    throw new Error('Authenticated role was not found.');
+  if (!targetRole) {
+    throw new Error(`Role "${roleType}" was not found.`);
   }
 
-  await strapi.plugin('users-permissions').service('user').add({
+  const payload = {
     username,
     email: email.toLowerCase(),
-    password,
     confirmed: true,
     blocked: false,
     provider: 'local',
-    role: authenticatedRole.id,
+    role: targetRole.id,
+    app_role: roleType,
+  };
+
+  if (existingUser) {
+    await strapi.plugin('users-permissions').service('user').edit(existingUser.id, {
+      ...payload,
+      ...(password ? { password } : {}),
+    });
+    console.log(`Updated application user: ${username} (${email.toLowerCase()})`);
+    return;
+  }
+
+  await strapi.plugin('users-permissions').service('user').add({
+    ...payload,
+    password,
   });
 
   console.log(`Created application user: ${username} (${email.toLowerCase()})`);

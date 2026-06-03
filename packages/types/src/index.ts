@@ -1,6 +1,8 @@
 export const TRANSACTION_STATUSES = ["DRAFT", "POSTED", "CANCELLED"] as const;
+export const APP_ROLES = ["admin", "sales", "driver"] as const;
 
 export type TransactionStatus = (typeof TRANSACTION_STATUSES)[number];
+export type AppRole = (typeof APP_ROLES)[number];
 
 export type Product = {
   id: number;

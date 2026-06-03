@@ -1,4 +1,5 @@
 import type {
+  AppRole,
   Employee,
   LoadStock,
   LoadStockItem,
@@ -34,6 +35,7 @@ export type AuthUser = {
   documentId?: string;
   username: string;
   email: string;
+  app_role?: AppRole;
 };
 
 export type AuthSession = {

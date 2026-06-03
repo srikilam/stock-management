@@ -9,7 +9,9 @@ import {
   Truck,
   Users,
 } from "lucide-react";
+import type { AppRole } from "@stock-management/types";
 import { cn } from "@/lib/utils";
+import { canAccessSection } from "@/lib/role-permissions";
 import type { NavItem, SectionId } from "@/types";
 
 const navItems: NavItem[] = [
@@ -24,9 +26,12 @@ const navItems: NavItem[] = [
 
 interface SidebarProps {
   activeSection: SectionId;
+  role?: AppRole;
 }
 
-export function Sidebar({ activeSection }: SidebarProps) {
+export function Sidebar({ activeSection, role }: SidebarProps) {
+  const visibleItems = navItems.filter((item) => canAccessSection(role, item.id));
+
   return (
     <aside className="hidden w-64 shrink-0 border-r border-neutral-200 bg-white lg:block">
       <div className="border-b border-neutral-200 px-5 py-4">
@@ -34,7 +39,7 @@ export function Sidebar({ activeSection }: SidebarProps) {
         <div className="mt-1 text-xs text-neutral-500">Management Console</div>
       </div>
       <nav className="grid gap-1 p-3">
-        {navItems.map((item) => {
+        {visibleItems.map((item) => {
           const Icon = item.icon;
 
           return (

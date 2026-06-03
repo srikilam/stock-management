@@ -36,6 +36,10 @@ export function saveAuthSession(session: AuthSession) {
   window.localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(session.user));
 }
 
+export function saveAuthUser(user: AuthUser) {
+  window.localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(user));
+}
+
 export function clearAuthSession() {
   if (typeof window === "undefined") {
     return;

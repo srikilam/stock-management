@@ -1232,6 +1232,8 @@ export interface PluginUsersPermissionsUser
     timestamps: true;
   };
   attributes: {
+    app_role: Schema.Attribute.Enumeration<['admin', 'sales', 'driver']> &
+      Schema.Attribute.DefaultTo<'sales'>;
     blocked: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     confirmationToken: Schema.Attribute.String & Schema.Attribute.Private;
     confirmed: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;

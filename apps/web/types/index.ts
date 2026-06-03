@@ -1,3 +1,4 @@
+import type { AppRole } from "@stock-management/types";
 import type { LucideIcon } from "lucide-react";
 export type {
   Employee,
@@ -24,6 +25,14 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   href: string;
+}
+
+export interface CurrentUser {
+  id: number;
+  documentId?: string;
+  username: string;
+  email: string;
+  app_role?: AppRole;
 }
 
 export interface KpiCard {
